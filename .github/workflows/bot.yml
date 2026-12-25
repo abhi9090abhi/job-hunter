@@ -2,8 +2,8 @@ name: 24x7 Job Hunter Bot
 
 on:
   schedule:
-    - cron: '0 */2 * * *' # हर 2 घंटे में अपने आप चलेगा
-  workflow_dispatch:       # मैनुअल बटन दबाकर कभी भी चलाने के लिए
+    - cron: '0 */2 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -16,12 +16,16 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run Zero-Dependency Hunter
+        timeout-minutes: 10
         run: python3 hunter.py
 
       - name: Save New Jobs
         run: |
           git config --local user.email "bot@github.com"
           git config --local user.name "JobHunterBot"
-          git add jobs_data.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update fresh jobs" && git push)
-          
+          git add jobs_data.json seen_ids.json 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "Update fresh jobs"
+            git pull --rebase origin main
+            git push
+          fi
