@@ -4,15 +4,12 @@ import xml.etree.ElementTree as ET
 import json
 import re
 import html
+import time
 from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 
-# ==========================================
-# FUTURE UPGRADE: यहाँ OpenRouter API Key डालते ही AI चालू हो जाएगा
 OPENROUTER_API_KEY = ""
-# ==========================================
 
-# तेरी कोर स्किल्स (जिनसे Match Score बनेगा)
 SKILLS = [
     "ai", "automation", "python", "bot", "scraper", "scraping",
     "tool", "agent", "llm", "workflow", "nocode", "script",
@@ -20,40 +17,34 @@ SKILLS = [
 ]
 
 def g_rss(query):
-    return f"https://google.com{urllib.parse.quote(query)}&hl=en-IN&gl=IN&ceid=IN:en"
+    return f"https://news.google.com/rss/search?q={urllib.parse.quote(query)}&hl=en-IN&gl=IN&ceid=IN:en"
 
-# 22+ प्लेटफॉर्म्स के असली और वर्किंग RSS फीड्स
 FEEDS = [
-    # 1. ग्लोबल रिमोट टेक और AI बोर्ड्स
-    ("RemoteOK", "https://remoteok.com"),
-    ("WeWorkRemotely Dev", "https://weworkremotely.com"),
-    ("Remotive Dev", "https://remotive.com"),
-    ("Jobicy Tech", "https://jobicy.com"),
-    ("WorkingNomads", "https://workingnomads.com"),
-    ("Nodesk Remote", "https://nodesk.co"),
-    ("HN Jobs", "https://hnrss.org"),
-    ("Python.org Jobs", "https://python.org"),
-
-    # 2. डायरेक्ट फ्रीलांस और गिग बोर्ड्स (Reddit)
-    ("Reddit ForHire", "https://reddit.com"),
-    ("Reddit Slavelabour", "https://reddit.com"),
-    ("Reddit Freelance", "https://reddit.com"),
-    ("Reddit Jobs4Bitcoins", "https://reddit.com"),
-
-    # 3. स्टार्टअप्स और इंडियन जॉब पोर्टल्स (via Google News RSS)
+    ("RemoteOK", "https://remoteok.com/remote-jobs.rss"),
+    ("WeWorkRemotely Dev", "https://weworkremotely.com/categories/remote-programming-jobs.rss"),
+    ("Remotive Dev", "https://remotive.com/remote-jobs/software-dev/feed"),
+    ("Jobicy Tech", "https://jobicy.com/?feed=job_feed&job_categories=tech"),
+    ("WorkingNomads", "https://www.workingnomads.com/jobs?category=development&format=rss"),
+    ("Nodesk Remote", "https://nodesk.co/remote-jobs/index.xml"),
+    ("HN Jobs", "https://hnrss.org/jobs"),
+    ("Python.org Jobs", "https://www.python.org/jobs/feed/rss/"),
+    ("Reddit ForHire", "https://www.reddit.com/r/forhire/.rss"),
+    ("Reddit Slavelabour", "https://www.reddit.com/r/slavelabour/.rss"),
+    ("Reddit Freelance", "https://www.reddit.com/r/freelance/.rss"),
+    ("Reddit Jobs4Bitcoins", "https://www.reddit.com/r/Jobs4Bitcoins/.rss"),
     ("Wellfound Startups", g_rss('site:wellfound.com "AI" OR "Automation" OR "Python"')),
-    ("YCombinator Jobs", g_rss('site:https://ycombinator.com "AI" OR "Python" OR "Automation"')),
+    ("YCombinator Jobs", g_rss('site:ycombinator.com "AI" OR "Python" OR "Automation"')),
     ("Internshala AI/Py", g_rss('site:internshala.com "AI" OR "Python" OR "Automation"')),
     ("Cutshort India", g_rss('site:cutshort.io "AI" OR "Python" OR "Automation"')),
     ("Instahyre India", g_rss('site:instahyre.com "AI" OR "Python"')),
     ("Naukri Remote", g_rss('site:naukri.com "AI Automation" OR "Python Developer" remote')),
-
-    # 4. फाउंडर्स की डायरेक्ट पोस्ट्स (LinkedIn, X/Twitter, Upwork, Contra)
-    ("LinkedIn Founders", g_rss('site:https://linkedin.com "hiring" ("AI automation" OR "AI builder" OR "Python bot")')),
+    ("LinkedIn Founders", g_rss('site:linkedin.com "hiring" ("AI automation" OR "AI builder" OR "Python bot")')),
     ("X/Twitter Hiring", g_rss('(site:x.com OR site:twitter.com) "hiring" ("AI automation" OR "AI builder" OR "Python")')),
-    ("Upwork AI/Bots", g_rss('site:https://upwork.com ("AI automation" OR "Python bot" OR "scraper")')),
+    ("Upwork AI/Bots", g_rss('site:upwork.com ("AI automation" OR "Python bot" OR "scraper")')),
     ("Contra Freelance", g_rss('site:contra.com ("AI" OR "Automation" OR "Python")'))
 ]
+
+ATOM_NS = "{http://www.w3.org/2005/Atom}"
 
 def clean_html(raw_text):
     if not raw_text:
@@ -64,25 +55,19 @@ def clean_html(raw_text):
     return text
 
 def extract_contacts(text):
-    # 1. WhatsApp / Phone Number निकालना (+91 या इंटरनेशनल/10-डिजिट)
     phone_match = re.search(r'(?:\+91[\-\s]?)?[6-9]\d{9}|\+\d{1,3}[\-\s]?\d{8,12}', text)
     whatsapp = re.sub(r'[^\d]', '', phone_match.group(0)) if phone_match else ""
     if len(whatsapp) == 10:
         whatsapp = "91" + whatsapp
-
-    # 2. X (Twitter) लिंक निकालना
     x_match = re.search(r'https?://(?:www\.)?(?:twitter\.com|x\.com)/[a-zA-Z0-9_]+', text)
     x_url = x_match.group(0) if x_match else ""
-
-    # 3. Email निकालना
     email_match = re.search(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', text)
     email = email_match.group(0) if email_match else ""
-
     return whatsapp, x_url, email
 
 def calculate_score(title, desc):
     combined = (title + " " + desc).lower()
-    matched = [s for s in SKILLS if re.search(r'\b' + re.escape(s) + r'\b', combined)]
+    matched = [s for s in SKILLS if re.search(r'\b' + re.escape(s) + r'\b', combined, re.IGNORECASE)]
     if not matched:
         return 0, []
     score = min(98, 45 + len(matched) * 9)
@@ -113,57 +98,64 @@ def generate_pitches(title, source):
 def fetch_feed(feed_info):
     source_name, url = feed_info
     jobs = []
-    atom_ns = "{http://w3.org}"
-    try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) JobHunterBot/2.0'})
-        with urllib.request.urlopen(req, timeout=15) as response:
-            xml_data = response.read()
-        root = ET.fromstring(xml_data)
-        
-        items = root.findall('.//item') or root.findall(f'.//{atom_ns}entry')
-        
-        for item in items[:20]:
-            title_el = item.find('title') if item.find('title') is not None else item.find(f'{atom_ns}title')
-            link_el = item.find('link') if item.find('link') is not None else item.find(f'{atom_ns}link')
-            desc_el = (
-                item.find('description') if item.find('description') is not None else
-                item.find(f'{atom_ns}content') if item.find(f'{atom_ns}content') is not None else
-                item.find(f'{atom_ns}summary')
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(
+                url,
+                headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) JobHunterBot/2.0'}
             )
+            with urllib.request.urlopen(req, timeout=15) as response:
+                xml_data = response.read()
+            root = ET.fromstring(xml_data)
 
-            title = clean_html(title_el.text if title_el is not None else "")
-            link = ""
-            if link_el is not None:
-                link = link_el.text.strip() if link_el.text else link_el.attrib.get('href', '').strip()
-            raw_desc = desc_el.text if desc_el is not None else ""
-            desc = clean_html(raw_desc)
+            items = root.findall('.//item') or root.findall(f'.//{ATOM_NS}entry')
 
-            if not title or not link:
-                continue
+            for item in items[:20]:
+                title_el = item.find('title') if item.find('title') is not None else item.find(f'{ATOM_NS}title')
+                link_el = item.find('link') if item.find('link') is not None else item.find(f'{ATOM_NS}link')
+                desc_el = (
+                    item.find('description') if item.find('description') is not None else
+                    item.find(f'{ATOM_NS}content') if item.find(f'{ATOM_NS}content') is not None else
+                    item.find(f'{ATOM_NS}summary')
+                )
 
-            score, matched_tags = calculate_score(title, desc)
-            if score < 50:
-                continue
+                title = clean_html(title_el.text if title_el is not None else "")
+                link = ""
+                if link_el is not None:
+                    link = link_el.text.strip() if link_el.text else link_el.attrib.get('href', '').strip()
+                raw_desc = desc_el.text if desc_el is not None else ""
+                desc = clean_html(raw_desc)
 
-            whatsapp, x_url, email = extract_contacts(raw_desc + " " + desc)
-            pitches = generate_pitches(title, source_name)
+                if not title or not link:
+                    continue
 
-            jobs.append({
-                "id": link,
-                "title": title[:115],
-                "source": source_name,
-                "link": link,
-                "score": score,
-                "tags": matched_tags[:6],
-                "desc": desc[:650] + ("..." if len(desc) > 650 else ""),
-                "whatsapp": whatsapp,
-                "x_url": x_url,
-                "email": email,
-                "pitches": pitches,
-                "found_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-            })
-    except Exception as e:
-        print(f"Skipping {source_name}: {e}")
+                score, matched_tags = calculate_score(title, desc)
+                if score < 50:
+                    continue
+
+                whatsapp, x_url, email = extract_contacts(raw_desc + " " + desc)
+                pitches = generate_pitches(title, source_name)
+
+                jobs.append({
+                    "id": link,
+                    "title": title[:115],
+                    "source": source_name,
+                    "link": link,
+                    "score": score,
+                    "tags": matched_tags[:6],
+                    "desc": desc[:650] + ("..." if len(desc) > 650 else ""),
+                    "whatsapp": whatsapp,
+                    "x_url": x_url,
+                    "email": email,
+                    "pitches": pitches,
+                    "found_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+                })
+            return jobs
+        except Exception as e:
+            if attempt == 1:
+                print(f"Skipping {source_name}: {e}")
+            else:
+                time.sleep(1)
     return jobs
 
 def main():
@@ -173,7 +165,12 @@ def main():
     except Exception:
         existing_jobs = []
 
-    seen_ids = {j["id"] for j in existing_jobs}
+    try:
+        with open("seen_ids.json", "r", encoding="utf-8") as f:
+            seen_ids = set(json.load(f))
+    except Exception:
+        seen_ids = set()
+
     seen_titles = {re.sub(r'[^a-z0-9]', '', j["title"].lower()) for j in existing_jobs}
     new_jobs = []
 
@@ -187,11 +184,13 @@ def main():
                     seen_titles.add(clean_t)
                     new_jobs.append(job)
 
-    # नई जॉब्स सबसे ऊपर + अधिकतम 150 ताज़ा जॉब्स सेव रहेंगी
     updated_jobs = (new_jobs + existing_jobs)[:150]
 
     with open("jobs_data.json", "w", encoding="utf-8") as f:
         json.dump(updated_jobs, f, ensure_ascii=False, indent=2)
+
+    with open("seen_ids.json", "w", encoding="utf-8") as f:
+        json.dump(list(seen_ids)[-1000:], f)
 
     print(f"Done! Added {len(new_jobs)} unique jobs. Total stored: {len(updated_jobs)}")
 
