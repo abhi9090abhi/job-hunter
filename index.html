@@ -3,356 +3,79 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>⚡ Job Hunter Command Center</title>
+  <title>⚡ Job Hunter</title>
   <script>
-    // ✅ Error handler — sabse pehle, taaki koi bhi JS error screen pe dikhe
     window.onerror = function(msg, url, line, col, error) {
-      var el = document.getElementById('error-box');
-      if (!el) {
-        document.addEventListener('DOMContentLoaded', function() {
-          var box = document.createElement('div');
-          box.id = 'error-box';
-          box.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#7f1d1d;color:#fecaca;padding:12px;font-family:monospace;font-size:12px;white-space:pre-wrap;border-bottom:2px solid #ef4444;';
-          box.textContent = '⚠️ JS ERROR: ' + msg + '\nLine: ' + line + ':' + col + '\nFile: ' + url + '\n' + (error && error.stack ? error.stack : '');
-          document.body.appendChild(box);
-        });
-      } else {
-        el.textContent = '⚠️ JS ERROR: ' + msg + '\nLine: ' + line + ':' + col + '\nFile: ' + url;
-      }
+      var box = document.createElement('div');
+      box.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#dc2626;color:#fff;padding:10px;font-family:monospace;font-size:12px;white-space:pre-wrap;';
+      box.textContent = 'ERROR: ' + msg + '\nLine: ' + line + ':' + col + '\n' + (error && error.stack ? error.stack : '');
+      document.body ? document.body.appendChild(box) : document.addEventListener('DOMContentLoaded', function(){ document.body.appendChild(box); });
       return false;
     };
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #0a0e1a;
-      --bg-gradient: linear-gradient(135deg, #0a0e1a 0%, #0f172a 100%);
-      --card: #131a2a;
-      --card-hover: #182234;
-      --border: #232f46;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.3);
-      --green: #22c55e;
-      --wapp: #16a34a;
-      --orange: #f97316;
-      --purple: #a855f7;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
-    body {
-      background: var(--bg-gradient);
-      color: var(--text);
-      padding: 16px;
-      max-width: 900px;
-      margin: auto;
-      min-height: 100vh;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      background: rgba(10, 14, 26, 0.95);
-      backdrop-filter: blur(12px);
-      z-index: 10;
-    }
-    h1 {
-      font-size: 1.35rem;
-      font-weight: 800;
-      background: linear-gradient(90deg, #38bdf8, #a855f7);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .header-actions { display: flex; gap: 8px; align-items: center; }
-    .stats {
-      font-size: 0.78rem;
-      color: var(--muted);
-      background: var(--card);
-      padding: 6px 12px;
-      border-radius: 99px;
-      border: 1px solid var(--border);
-      font-weight: 600;
-    }
-    .profile-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      cursor: pointer;
-      font-weight: 600;
-      transition: all 0.2s;
-    }
-    .profile-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .controls { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
-    input, select {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      flex: 1;
-      transition: all 0.2s;
-      font-family: inherit;
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-glow);
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      margin-bottom: 10px;
-      transition: all 0.25s ease;
-      overflow: hidden;
-    }
-    .card:hover { border-color: var(--accent); }
-    .card.applied { opacity: 0.55; border-color: var(--green); }
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 16px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .chevron {
-      font-size: 1.1rem;
-      color: var(--muted);
-      transition: transform 0.3s ease;
-      flex-shrink: 0;
-      width: 20px;
-      text-align: center;
-    }
-    .card.expanded .chevron { transform: rotate(90deg); color: var(--accent); }
-    .card-header-content { flex: 1; min-width: 0; }
-    .title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-    .title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #fff;
-      text-decoration: none;
-      line-height: 1.35;
-      transition: color 0.2s;
-      word-break: break-word;
-    }
-    .title:hover { color: var(--accent); }
-    .badge {
-      background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(168,85,247,0.2));
-      color: var(--accent);
-      padding: 3px 9px;
-      border-radius: 99px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      white-space: nowrap;
-      border: 1px solid rgba(56,189,248,0.3);
-      flex-shrink: 0;
-    }
-    .badge.high { background: rgba(34,197,94,0.2); color: var(--green); border-color: rgba(34,197,94,0.3); }
-    .meta-line {
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-top: 4px;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .card-body {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.35s ease;
-      padding: 0 16px;
-    }
-    .card.expanded .card-body {
-      max-height: 3000px;
-      padding: 0 16px 16px;
-    }
-    .desc {
-      font-size: 0.83rem;
-      color: #cbd5e1;
-      line-height: 1.55;
-      margin-bottom: 12px;
-      background: #0d1320;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border-left: 3px solid var(--accent);
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .section-label {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 6px;
-      margin-top: 10px;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #0a0e1a; color: #e2e8f0; padding: 16px; max-width: 900px; margin: auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #232f46; }
+    h1 { font-size: 1.3rem; background: linear-gradient(90deg,#38bdf8,#a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .stats { font-size: 0.78rem; color: #94a3b8; background: #131a2a; padding: 6px 12px; border-radius: 99px; border: 1px solid #232f46; }
+    .controls { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    input, select { background: #131a2a; border: 1px solid #232f46; color: #e2e8f0; padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; flex: 1; }
+    .card { background: #131a2a; border: 1px solid #232f46; border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+    .card-header { display: flex; align-items: center; gap: 10px; padding: 14px 16px; cursor: pointer; }
+    .chevron { color: #94a3b8; transition: transform 0.3s; width: 18px; text-align: center; }
+    .card.expanded .chevron { transform: rotate(90deg); color: #38bdf8; }
+    .title-row { display: flex; justify-content: space-between; gap: 10px; flex: 1; }
+    .title { font-size: 0.95rem; font-weight: 700; color: #fff; text-decoration: none; }
+    .badge { background: rgba(56,189,248,0.2); color: #38bdf8; padding: 3px 9px; border-radius: 99px; font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
+    .badge.high { background: rgba(34,197,94,0.2); color: #22c55e; }
+    .meta { font-size: 0.72rem; color: #94a3b8; margin-top: 4px; }
+    .card-body { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; padding: 0 16px; }
+    .card.expanded .card-body { max-height: 2500px; padding: 0 16px 16px; }
+    .desc { font-size: 0.83rem; color: #cbd5e1; line-height: 1.55; background: #0d1320; padding: 10px 12px; border-radius: 10px; border-left: 3px solid #38bdf8; white-space: pre-wrap; margin-bottom: 10px; }
     .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .tag {
-      background: #1e293b;
-      color: #cbd5e1;
-      font-size: 0.7rem;
-      padding: 3px 9px;
-      border-radius: 6px;
-      border: 1px solid #2d3a52;
-    }
-    .tag.skill { background: rgba(168,85,247,0.15); color: #c084fc; border-color: rgba(168,85,247,0.3); }
-    .highlight { background: rgba(250, 204, 21, 0.25); color: #fde047; padding: 0 4px; border-radius: 3px; font-weight: 600; }
-    .pitch-tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-    }
-    .tab-btn {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 5px 11px;
-      border-radius: 8px;
-      font-size: 0.73rem;
-      cursor: pointer;
-      transition: all 0.2s;
-      font-weight: 600;
-      font-family: inherit;
-    }
-    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
-    .tab-btn.active {
-      background: linear-gradient(135deg, var(--accent), #0ea5e9);
-      color: #000;
-      border-color: transparent;
-      font-weight: 700;
-    }
-    .pitch-box {
-      width: 100%;
-      background: #090d16;
-      color: #e2e8f0;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.8rem;
-      min-height: 85px;
-      resize: vertical;
-      margin-bottom: 10px;
-      font-family: inherit;
-      line-height: 1.5;
-    }
-    .pitch-box:focus { outline: none; border-color: var(--accent); }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .btn {
-      border: none;
-      padding: 8px 13px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.2s;
-      font-family: inherit;
-    }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-copy { background: var(--accent); color: #000; }
+    .tag { background: #1e293b; color: #cbd5e1; font-size: 0.7rem; padding: 3px 9px; border-radius: 6px; border: 1px solid #2d3a52; }
+    .tag.skill { background: rgba(168,85,247,0.15); color: #c084fc; }
+    .label { font-size: 0.7rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin: 10px 0 6px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .btn { border: none; padding: 8px 13px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .btn-copy { background: #38bdf8; color: #000; }
     .btn-apply { background: #3b82f6; color: #fff; }
-    .btn-wapp { background: var(--wapp); color: #fff; }
-    .btn-x { background: #000; color: #fff; border: 1px solid #334155; }
-    .btn-mail { background: var(--orange); color: #fff; }
-    .btn-prompt { background: #334155; color: #fff; }
-    .btn-done {
-      background: transparent;
-      border: 1px solid var(--green);
-      color: var(--green);
-      margin-left: auto;
-    }
-    .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
-    .empty-state h2 { font-size: 1.2rem; margin-bottom: 8px; color: var(--text); }
-    .empty-state p { font-size: 0.85rem; }
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.7);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 16px;
-    }
+    .btn-done { background: transparent; border: 1px solid #22c55e; color: #22c55e; margin-left: auto; }
+    .empty { text-align: center; padding: 50px 20px; color: #94a3b8; }
+    .pitch-box { width: 100%; background: #090d16; color: #e2e8f0; border: 1px solid #232f46; border-radius: 10px; padding: 10px; font-size: 0.8rem; min-height: 80px; margin-bottom: 8px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
     .modal-overlay.open { display: flex; }
-    .modal {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      max-width: 500px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-    .modal h2 { font-size: 1.1rem; margin-bottom: 4px; color: var(--accent); }
-    .modal p.sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 16px; }
+    .modal { background: #131a2a; border: 1px solid #232f46; border-radius: 16px; padding: 20px; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; }
+    .modal h2 { color: #38bdf8; margin-bottom: 12px; }
     .form-group { margin-bottom: 12px; }
-    .form-group label {
-      display: block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-    .form-group input {
-      width: 100%;
-      background: #090d16;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-size: 0.83rem;
-      font-family: inherit;
-    }
-    .form-group input:focus { outline: none; border-color: var(--accent); }
+    .form-group label { display: block; font-size: 0.75rem; color: #94a3b8; margin-bottom: 5px; }
+    .form-group input { width: 100%; background: #090d16; border: 1px solid #232f46; color: #e2e8f0; padding: 9px 12px; border-radius: 8px; }
     .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
-    .btn-save { background: var(--accent); color: #000; flex: 1; justify-content: center; }
+    .btn-save { background: #38bdf8; color: #000; flex: 1; justify-content: center; }
     .btn-cancel { background: #334155; color: #fff; }
+    .profile-btn { background: #131a2a; border: 1px solid #232f46; color: #e2e8f0; padding: 7px 12px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; }
   </style>
 </head>
 <body>
   <header>
     <h1>⚡ Job Hunter</h1>
-    <div class="header-actions">
+    <div style="display:flex;gap:8px;align-items:center;">
       <div class="stats" id="stats">Loading...</div>
-      <button class="profile-btn" onclick="openProfile()">👤 Profile</button>
+      <button class="profile-btn" id="profileBtn">👤 Profile</button>
     </div>
   </header>
 
   <div class="controls">
-    <input type="text" id="search" placeholder="Search Python, AI, Bot, Automation..." oninput="debouncedRender()" />
-    <select id="filter" onchange="renderJobs()">
+    <input type="text" id="search" placeholder="Search..." />
+    <select id="filter">
       <option value="all">All Jobs</option>
-      <option value="contacts">Direct WhatsApp / X / Email</option>
-      <option value="high">80%+ Match Only</option>
-      <option value="unapplied">Not Applied Yet</option>
+      <option value="high">80%+ Match</option>
+      <option value="unapplied">Not Applied</option>
     </select>
-    <select id="sort" onchange="renderJobs()">
-      <option value="score">Sort: Match % (High → Low)</option>
-      <option value="newest">Sort: Newest First</option>
+    <select id="sort">
+      <option value="score">Sort: Match %</option>
+      <option value="newest">Sort: Newest</option>
     </select>
   </div>
 
@@ -361,236 +84,220 @@
   <div class="modal-overlay" id="profile-modal">
     <div class="modal">
       <h2>👤 Your Profile</h2>
-      <p class="sub">Ye links pitches mein automatically add ho jayenge.</p>
-      <div class="form-group">
-        <label>GitHub URL</label>
-        <input type="url" id="p-github" placeholder="https://github.com/username" />
-      </div>
-      <div class="form-group">
-        <label>LinkedIn URL</label>
-        <input type="url" id="p-linkedin" placeholder="https://linkedin.com/in/username" />
-      </div>
-      <div class="form-group">
-        <label>Portfolio / Live Demo URL</label>
-        <input type="url" id="p-portfolio" placeholder="https://your-portfolio.com" />
-      </div>
-      <div class="form-group">
-        <label>Resume URL (Google Drive / PDF link)</label>
-        <input type="url" id="p-resume" placeholder="https://drive.google.com/..." />
-      </div>
-      <div class="form-group">
-        <label>Email</label>
-        <input type="email" id="p-email" placeholder="you@example.com" />
-      </div>
-      <div class="form-group">
-        <label>Phone / WhatsApp</label>
-        <input type="tel" id="p-phone" placeholder="+91..." />
-      </div>
+      <div class="form-group"><label>GitHub</label><input type="url" id="p-github" /></div>
+      <div class="form-group"><label>LinkedIn</label><input type="url" id="p-linkedin" /></div>
+      <div class="form-group"><label>Portfolio</label><input type="url" id="p-portfolio" /></div>
+      <div class="form-group"><label>Resume</label><input type="url" id="p-resume" /></div>
       <div class="modal-actions">
-        <button class="btn btn-save" onclick="saveProfile()">💾 Save Profile</button>
-        <button class="btn btn-cancel" onclick="closeProfile()">Cancel</button>
+        <button class="btn btn-save" id="saveProfileBtn">💾 Save</button>
+        <button class="btn btn-cancel" id="cancelProfileBtn">Cancel</button>
       </div>
     </div>
   </div>
 
   <script>
-    // ============ STATE ============
-    var allJobs = [];
-    var appliedSet = new Set();
-    var expandedSet = new Set();
-    var searchTimer = null;
-    var profile = {};
+    (function() {
+      var allJobs = [];
+      var appliedSet = new Set();
+      var expandedSet = new Set();
+      var profile = {};
+      var searchTimer = null;
 
-    try {
-      appliedSet = new Set(JSON.parse(localStorage.getItem('applied_jobs') || '[]'));
-    } catch (e) { appliedSet = new Set(); }
+      try { appliedSet = new Set(JSON.parse(localStorage.getItem('applied_jobs') || '[]')); } catch(e) {}
+      try { profile = JSON.parse(localStorage.getItem('user_profile') || '{}') || {}; } catch(e) {}
 
-    try {
-      profile = JSON.parse(localStorage.getItem('user_profile') || '{}') || {};
-    } catch (e) { profile = {}; }
-
-    // ============ HELPERS ============
-    function debouncedRender() {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(renderJobs, 200);
-    }
-
-    function escapeHtml(text) {
-      return String(text == null ? '' : text)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function showFatal(msg) {
-      var list = document.getElementById('job-list');
-      if (list) {
-        list.innerHTML = '<div class="empty-state"><h2>⚠️ Error</h2><p>' + escapeHtml(msg) + '</p></div>';
+      function escapeHtml(t) {
+        return String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
       }
-      var stats = document.getElementById('stats');
-      if (stats) stats.innerText = 'Error';
-    }
 
-    // ============ LOAD JOBS ============
-    function loadJobs() {
-      fetch('jobs_data.json?t=' + Date.now())
-        .then(function(res) {
-          if (!res.ok) throw new Error('HTTP ' + res.status + ' — jobs_data.json not found');
-          return res.json();
-        })
-        .then(function(data) {
-          if (!Array.isArray(data)) throw new Error('jobs_data.json is not an array');
-          allJobs = data;
-          renderJobs();
-        })
-        .catch(function(err) {
-          showFatal('Could not load jobs_data.json: ' + err.message);
+      function showError(msg) {
+        document.getElementById('stats').textContent = 'Error';
+        document.getElementById('job-list').innerHTML = '<div class="empty"><h2>⚠️ Error</h2><p>' + escapeHtml(msg) + '</p></div>';
+      }
+
+      function loadJobs() {
+        fetch('jobs_data.json?t=' + Date.now())
+          .then(function(res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function(data) {
+            if (!Array.isArray(data)) throw new Error('Data is not array');
+            allJobs = data;
+            render();
+          })
+          .catch(function(err) {
+            showError('Failed to load jobs_data.json: ' + err.message);
+          });
+      }
+
+      function render() {
+        var q = (document.getElementById('search').value || '').toLowerCase();
+        var filter = document.getElementById('filter').value;
+        var sort = document.getElementById('sort').value;
+        var list = document.getElementById('job-list');
+        list.innerHTML = '';
+
+        var filtered = allJobs.map(function(job, idx){ return {job: job, idx: idx}; })
+          .filter(function(item) {
+            var j = item.job;
+            var match = (j.title || '').toLowerCase().indexOf(q) !== -1 || (j.desc || '').toLowerCase().indexOf(q) !== -1;
+            if (!match) return false;
+            if (filter === 'high') return (j.score || 0) >= 80;
+            if (filter === 'unapplied') return !appliedSet.has(j.id);
+            return true;
+          });
+
+        if (sort === 'score') filtered.sort(function(a,b){ return (b.job.score||0) - (a.job.score||0); });
+        else filtered.sort(function(a,b){ return (b.job.found_at||'').localeCompare(a.job.found_at||''); });
+
+        document.getElementById('stats').textContent = filtered.length + ' Jobs • ' + filtered.filter(function(i){ return appliedSet.has(i.job.id); }).length + ' Applied';
+
+        if (filtered.length === 0) {
+          list.innerHTML = '<div class="empty"><h2>🔍 No Jobs</h2><p>Try different search/filter.</p></div>';
+          return;
+        }
+
+        filtered.forEach(function(item) {
+          var j = item.job;
+          var idx = item.idx;
+          var isDone = appliedSet.has(j.id);
+          var isExp = expandedSet.has(idx);
+          var pitches = j.pitches || {short:'',demo:'',full:''};
+          var tags = j.tags || [];
+          var detected = j.detected_skills || [];
+
+          var card = document.createElement('div');
+          card.className = 'card' + (isDone ? ' applied' : '') + (isExp ? ' expanded' : '');
+          card.id = 'card-' + idx;
+          card.innerHTML =
+            '<div class="card-header" data-idx="' + idx + '">' +
+              '<span class="chevron">▶</span>' +
+              '<div class="title-row">' +
+                '<div>' +
+                  '<a class="title" href="' + escapeHtml(j.link||'#') + '" target="_blank" onclick="event.stopPropagation()">' + escapeHtml(j.title||'Untitled') + '</a>' +
+                  '<div class="meta">📌 ' + escapeHtml(j.source||'') + ' • 🕒 ' + escapeHtml(j.found_at||'') + '</div>' +
+                '</div>' +
+                '<span class="badge' + ((j.score||0)>=80?' high':'') + '">🔥 ' + (j.score||0) + '%</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card-body">' +
+              '<div class="label">📝 Description</div>' +
+              '<div class="desc">' + escapeHtml(j.desc||'') + '</div>' +
+              (tags.length ? '<div class="label">✅ Matched Skills</div><div class="tags">' + tags.map(function(t){return '<span class="tag">#'+escapeHtml(t)+'</span>';}).join('') + '</div>' : '') +
+              (detected.length ? '<div class="label">🛠 Detected Skills</div><div class="tags">' + detected.map(function(s){return '<span class="tag skill">'+escapeHtml(s)+'</span>';}).join('') + '</div>' : '') +
+              '<div class="label">💬 Pitch</div>' +
+              '<textarea class="pitch-box" id="pitch-' + idx + '" onclick="event.stopPropagation()">' + escapeHtml(pitches.short||'') + '</textarea>' +
+              '<div class="actions">' +
+                '<button class="btn btn-copy" data-copy="' + idx + '">📋 Copy + Links</button>' +
+                '<a class="btn btn-apply" href="' + escapeHtml(j.link||'#') + '" target="_blank" onclick="event.stopPropagation()">🚀 Apply</a>' +
+                '<button class="btn btn-done" data-done="' + escapeHtml(j.id||'') + '">' + (isDone ? '✔ Applied' : 'Mark Done') + '</button>' +
+              '</div>' +
+            '</div>';
+          list.appendChild(card);
         });
-    }
 
-    // ============ HIGHLIGHT ============
-    function highlightWords(text) {
-      var words = ['python','automation','ai','bot','scraper','remote','urgent','paid','freelance','mvp','agent','llm','rag','docker','api'];
-      var safe = escapeHtml(text);
-      words.forEach(function(w) {
-        var reg = new RegExp('\\b(' + w + ')\\b', 'gi');
-        safe = safe.replace(reg, '<span class="highlight">$1</span>');
-      });
-      return safe;
-    }
+        // Attach event listeners
+        list.querySelectorAll('.card-header').forEach(function(el) {
+          el.addEventListener('click', function() {
+            var idx = parseInt(el.dataset.idx, 10);
+            if (expandedSet.has(idx)) expandedSet.delete(idx); else expandedSet.add(idx);
+            var card = document.getElementById('card-' + idx);
+            if (card) card.classList.toggle('expanded');
+          });
+        });
 
-    // ============ PITCH ============
-    function switchPitch(idx, type, btn, event) {
-      if (event) event.stopPropagation();
-      var box = document.getElementById('pitch-' + idx);
-      if (!box) return;
-      var currentTab = btn.parentElement.querySelector('.tab-btn.active');
-      if (currentTab && allJobs[idx] && allJobs[idx].pitches) {
-        allJobs[idx].pitches[currentTab.dataset.type] = box.value;
+        list.querySelectorAll('[data-copy]').forEach(function(el) {
+          el.addEventListener('click', function(e) {
+            e.stopPropagation();
+            var idx = parseInt(el.dataset.copy, 10);
+            var box = document.getElementById('pitch-' + idx);
+            var links = [];
+            if (profile.github) links.push('GitHub: ' + profile.github);
+            if (profile.linkedin) links.push('LinkedIn: ' + profile.linkedin);
+            if (profile.portfolio) links.push('Portfolio: ' + profile.portfolio);
+            if (profile.resume) links.push('Resume: ' + profile.resume);
+            var text = (box ? box.value : '') + (links.length ? '\n\n' + links.join('\n') : '');
+            copyText(text, el);
+          });
+        });
+
+        list.querySelectorAll('[data-done]').forEach(function(el) {
+          el.addEventListener('click', function(e) {
+            e.stopPropagation();
+            var id = el.dataset.done;
+            if (appliedSet.has(id)) appliedSet.delete(id); else appliedSet.add(id);
+            try { localStorage.setItem('applied_jobs', JSON.stringify(Array.from(appliedSet))); } catch(err) {}
+            render();
+          });
+        });
       }
-      box.value = (allJobs[idx].pitches && allJobs[idx].pitches[type]) || '';
-      btn.parentElement.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
-      btn.classList.add('active');
-      btn.dataset.type = type;
-    }
 
-    function copyText(text, btn, event) {
-      if (event) event.stopPropagation();
-      var done = function() {
-        var old = btn.innerText;
-        btn.innerText = '✅ Copied!';
-        setTimeout(function() { btn.innerText = old; }, 1500);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(function() {
+      function copyText(text, btn) {
+        var done = function() {
+          var old = btn.textContent;
+          btn.textContent = '✅ Copied!';
+          setTimeout(function(){ btn.textContent = old; }, 1500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text); done(); });
+        } else {
           fallbackCopy(text); done();
-        });
-      } else {
-        fallbackCopy(text); done();
+        }
       }
-    }
 
-    function fallbackCopy(text) {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
-    }
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch(e) {}
+        document.body.removeChild(ta);
+      }
 
-    function getProfileLinks() {
-      var links = [];
-      if (profile.github) links.push('GitHub: ' + profile.github);
-      if (profile.linkedin) links.push('LinkedIn: ' + profile.linkedin);
-      if (profile.portfolio) links.push('Portfolio: ' + profile.portfolio);
-      if (profile.resume) links.push('Resume: ' + profile.resume);
-      return links.length ? '\n\n' + links.join('\n') : '';
-    }
-
-    function copyPitchWithLinks(idx, btn, event) {
-      if (event) event.stopPropagation();
-      var box = document.getElementById('pitch-' + idx);
-      if (!box) return;
-      copyText(box.value + getProfileLinks(), btn, event);
-    }
-
-    function copyAiPrompt(idx, btn, event) {
-      if (event) event.stopPropagation();
-      var job = allJobs[idx];
-      if (!job) return;
-      var prompt = 'Write a short, punchy cold pitch for this job highlighting my Python & zero-server AI automation skills:\nTitle: ' + job.title + '\nDescription: ' + job.desc;
-      copyText(prompt, btn, event);
-    }
-
-    // ============ APPLIED ============
-    function toggleApplied(id, event) {
-      if (event) event.stopPropagation();
-      if (appliedSet.has(id)) appliedSet.delete(id);
-      else appliedSet.add(id);
-      try {
-        localStorage.setItem('applied_jobs', JSON.stringify(Array.from(appliedSet)));
-      } catch (e) {}
-      renderJobs();
-    }
-
-    // ============ EXPAND ============
-    function toggleExpand(idx, event) {
-      if (event) event.stopPropagation();
-      if (expandedSet.has(idx)) expandedSet.delete(idx);
-      else expandedSet.add(idx);
-      var card = document.getElementById('card-' + idx);
-      if (card) card.classList.toggle('expanded');
-    }
-
-    // ============ PROFILE ============
-    function openProfile() {
-      var map = { 'p-github': 'github', 'p-linkedin': 'linkedin', 'p-portfolio': 'portfolio', 'p-resume': 'resume', 'p-email': 'email', 'p-phone': 'phone' };
-      Object.keys(map).forEach(function(id) {
-        var el = document.getElementById(id);
-        if (el) el.value = profile[map[id]] || '';
+      // Profile modal
+      var modal = document.getElementById('profile-modal');
+      document.getElementById('profileBtn').addEventListener('click', function() {
+        document.getElementById('p-github').value = profile.github || '';
+        document.getElementById('p-linkedin').value = profile.linkedin || '';
+        document.getElementById('p-portfolio').value = profile.portfolio || '';
+        document.getElementById('p-resume').value = profile.resume || '';
+        modal.classList.add('open');
       });
-      var modal = document.getElementById('profile-modal');
-      if (modal) modal.classList.add('open');
-    }
 
-    function closeProfile() {
-      var modal = document.getElementById('profile-modal');
-      if (modal) modal.classList.remove('open');
-    }
+      document.getElementById('cancelProfileBtn').addEventListener('click', function() {
+        modal.classList.remove('open');
+      });
 
-    function saveProfile() {
-      profile = {
-        github: (document.getElementById('p-github') || {}).value || '',
-        linkedin: (document.getElementById('p-linkedin') || {}).value || '',
-        portfolio: (document.getElementById('p-portfolio') || {}).value || '',
-        resume: (document.getElementById('p-resume') || {}).value || '',
-        email: (document.getElementById('p-email') || {}).value || '',
-        phone: (document.getElementById('p-phone') || {}).value || ''
-      };
-      try {
-        localStorage.setItem('user_profile', JSON.stringify(profile));
-      } catch (e) {}
-      closeProfile();
-      renderJobs();
-    }
+      document.getElementById('saveProfileBtn').addEventListener('click', function() {
+        profile = {
+          github: document.getElementById('p-github').value.trim(),
+          linkedin: document.getElementById('p-linkedin').value.trim(),
+          portfolio: document.getElementById('p-portfolio').value.trim(),
+          resume: document.getElementById('p-resume').value.trim()
+        };
+        try { localStorage.setItem('user_profile', JSON.stringify(profile)); } catch(e) {}
+        modal.classList.remove('open');
+        render();
+      });
 
-    // ============ RENDER ============
-    function renderJobs() {
-      var q = (document.getElementById('search') || {}).value || '';
-      q = q.toLowerCase();
-      var filter = (document.getElementById('filter') || {}).value || 'all';
-      var sort = (document.getElementById('sort') || {}).value || 'score';
-      var list = document.getElementById('job-list');
-      if (!list) return;
-      list.innerHTML = '';
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) modal.classList.remove('open');
+      });
 
-      var filtered = allJobs.map(function(job, idx) { return { job: job, idx: idx }; })
-        .filter(function(item) {
-          var job = item.job;
-          var title = (job.title || '').toLowerCase();
-          var desc = (job.desc || '').toLowerCase();
-          var matchSearch = 
+      // Filters
+      document.getElementById('search').addEventListener('input', function() {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(render, 200);
+      });
+      document.getElementById('filter').addEventListener('change', render);
+      document.getElementById('sort').addEventListener('change', render);
+
+      // Init
+      loadJobs();
+    })();
+  </script>
+</body>
+</html>
