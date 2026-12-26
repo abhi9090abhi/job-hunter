@@ -4,6 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>⚡ Job Hunter Command Center</title>
+  <script>
+    // ✅ Error handler — sabse pehle, taaki koi bhi JS error screen pe dikhe
+    window.onerror = function(msg, url, line, col, error) {
+      var el = document.getElementById('error-box');
+      if (!el) {
+        document.addEventListener('DOMContentLoaded', function() {
+          var box = document.createElement('div');
+          box.id = 'error-box';
+          box.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#7f1d1d;color:#fecaca;padding:12px;font-family:monospace;font-size:12px;white-space:pre-wrap;border-bottom:2px solid #ef4444;';
+          box.textContent = '⚠️ JS ERROR: ' + msg + '\nLine: ' + line + ':' + col + '\nFile: ' + url + '\n' + (error && error.stack ? error.stack : '');
+          document.body.appendChild(box);
+        });
+      } else {
+        el.textContent = '⚠️ JS ERROR: ' + msg + '\nLine: ' + line + ':' + col + '\nFile: ' + url;
+      }
+      return false;
+    };
+  </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -50,11 +68,7 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .header-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
     .stats {
       font-size: 0.78rem;
       color: var(--muted);
@@ -76,12 +90,7 @@
       transition: all 0.2s;
     }
     .profile-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .controls {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
+    .controls { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
     input, select {
       background: var(--card);
       border: 1px solid var(--border);
@@ -139,6 +148,7 @@
       text-decoration: none;
       line-height: 1.35;
       transition: color 0.2s;
+      word-break: break-word;
     }
     .title:hover { color: var(--accent); }
     .badge {
@@ -168,7 +178,7 @@
       padding: 0 16px;
     }
     .card.expanded .card-body {
-      max-height: 2000px;
+      max-height: 3000px;
       padding: 0 16px 16px;
     }
     .desc {
@@ -192,12 +202,7 @@
       margin-bottom: 6px;
       margin-top: 10px;
     }
-    .tags {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     .tag {
       background: #1e293b;
       color: #cbd5e1;
@@ -207,13 +212,7 @@
       border: 1px solid #2d3a52;
     }
     .tag.skill { background: rgba(168,85,247,0.15); color: #c084fc; border-color: rgba(168,85,247,0.3); }
-    .highlight {
-      background: rgba(250, 204, 21, 0.25);
-      color: #fde047;
-      padding: 0 4px;
-      border-radius: 3px;
-      font-weight: 600;
-    }
+    .highlight { background: rgba(250, 204, 21, 0.25); color: #fde047; padding: 0 4px; border-radius: 3px; font-weight: 600; }
     .pitch-tabs {
       display: flex;
       gap: 6px;
@@ -255,12 +254,7 @@
       line-height: 1.5;
     }
     .pitch-box:focus { outline: none; border-color: var(--accent); }
-    .actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .btn {
       border: none;
       padding: 8px 13px;
@@ -288,14 +282,9 @@
       color: var(--green);
       margin-left: auto;
     }
-    .empty-state {
-      text-align: center;
-      padding: 60px 20px;
-      color: var(--muted);
-    }
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
     .empty-state h2 { font-size: 1.2rem; margin-bottom: 8px; color: var(--text); }
     .empty-state p { font-size: 0.85rem; }
-    /* Modal */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -369,7 +358,6 @@
 
   <div id="job-list"></div>
 
-  <!-- Profile Modal -->
   <div class="modal-overlay" id="profile-modal">
     <div class="modal">
       <h2>👤 Your Profile</h2>
@@ -406,208 +394,203 @@
   </div>
 
   <script>
-    window.onerror = function(msg, url, line, col, error) {
-  document.body.innerHTML = '<div style="padding:20px;color:#f87171;font-family:monospace;font-size:14px;">' +
-    '<h2>⚠️ JS Error</h2>' +
-    '<p><b>Message:</b> ' + msg + '</p>' +
-    '<p><b>Line:</b> ' + line + ':' + col + '</p>' +
-    '<p><b>File:</b> ' + url + '</p>' +
-    '</div>';
-  return false;
-};
-    let allJobs = [];
-    let appliedSet = new Set(JSON.parse(localStorage.getItem('applied_jobs') || '[]'));
-    let expandedSet = new Set();
-    let searchTimer;
+    // ============ STATE ============
+    var allJobs = [];
+    var appliedSet = new Set();
+    var expandedSet = new Set();
+    var searchTimer = null;
+    var profile = {};
 
-    let profile = JSON.parse(localStorage.getItem('user_profile') || '{}');
+    try {
+      appliedSet = new Set(JSON.parse(localStorage.getItem('applied_jobs') || '[]'));
+    } catch (e) { appliedSet = new Set(); }
 
+    try {
+      profile = JSON.parse(localStorage.getItem('user_profile') || '{}') || {};
+    } catch (e) { profile = {}; }
+
+    // ============ HELPERS ============
     function debouncedRender() {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(renderJobs, 200);
     }
 
     function escapeHtml(text) {
-      return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(text == null ? '' : text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    async function loadJobs() {
-      try {
-        const res = await fetch('jobs_data.json?t=' + Date.now());
-        allJobs = await res.json();
-        renderJobs();
-      } catch (e) {
-        document.getElementById('stats').innerText = 'No jobs';
-        document.getElementById('job-list').innerHTML = `
-          <div class="empty-state">
-            <h2>📭 No Jobs Loaded</h2>
-            <p>jobs_data.json not found or empty. Run hunter.py first.</p>
-          </div>`;
+    function showFatal(msg) {
+      var list = document.getElementById('job-list');
+      if (list) {
+        list.innerHTML = '<div class="empty-state"><h2>⚠️ Error</h2><p>' + escapeHtml(msg) + '</p></div>';
       }
+      var stats = document.getElementById('stats');
+      if (stats) stats.innerText = 'Error';
     }
 
+    // ============ LOAD JOBS ============
+    function loadJobs() {
+      fetch('jobs_data.json?t=' + Date.now())
+        .then(function(res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status + ' — jobs_data.json not found');
+          return res.json();
+        })
+        .then(function(data) {
+          if (!Array.isArray(data)) throw new Error('jobs_data.json is not an array');
+          allJobs = data;
+          renderJobs();
+        })
+        .catch(function(err) {
+          showFatal('Could not load jobs_data.json: ' + err.message);
+        });
+    }
+
+    // ============ HIGHLIGHT ============
     function highlightWords(text) {
-      const words = ['python', 'automation', 'ai', 'bot', 'scraper', 'remote', 'urgent', 'paid', 'freelance', 'mvp', 'agent', 'llm', 'rag', 'docker', 'api'];
-      let safe = escapeHtml(text);
-      words.forEach(w => {
-        const reg = new RegExp(`\\b(${w})\\b`, 'gi');
+      var words = ['python','automation','ai','bot','scraper','remote','urgent','paid','freelance','mvp','agent','llm','rag','docker','api'];
+      var safe = escapeHtml(text);
+      words.forEach(function(w) {
+        var reg = new RegExp('\\b(' + w + ')\\b', 'gi');
         safe = safe.replace(reg, '<span class="highlight">$1</span>');
       });
       return safe;
     }
 
+    // ============ PITCH ============
     function switchPitch(idx, type, btn, event) {
-      event.stopPropagation();
-      const box = document.getElementById(`pitch-${idx}`);
-      const currentTab = btn.parentElement.querySelector('.tab-btn.active');
-      if (currentTab && allJobs[idx].pitches) {
+      if (event) event.stopPropagation();
+      var box = document.getElementById('pitch-' + idx);
+      if (!box) return;
+      var currentTab = btn.parentElement.querySelector('.tab-btn.active');
+      if (currentTab && allJobs[idx] && allJobs[idx].pitches) {
         allJobs[idx].pitches[currentTab.dataset.type] = box.value;
       }
-      box.value = allJobs[idx].pitches[type];
-      btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      box.value = (allJobs[idx].pitches && allJobs[idx].pitches[type]) || '';
+      btn.parentElement.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
       btn.classList.add('active');
       btn.dataset.type = type;
     }
 
     function copyText(text, btn, event) {
       if (event) event.stopPropagation();
-      navigator.clipboard.writeText(text);
-      const old = btn.innerText;
-      btn.innerText = '✅ Copied!';
-      setTimeout(() => btn.innerText = old, 1500);
+      var done = function() {
+        var old = btn.innerText;
+        btn.innerText = '✅ Copied!';
+        setTimeout(function() { btn.innerText = old; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function() {
+          fallbackCopy(text); done();
+        });
+      } else {
+        fallbackCopy(text); done();
+      }
+    }
+
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
     }
 
     function getProfileLinks() {
-      const links = [];
-      if (profile.github) links.push(`GitHub: ${profile.github}`);
-      if (profile.linkedin) links.push(`LinkedIn: ${profile.linkedin}`);
-      if (profile.portfolio) links.push(`Portfolio: ${profile.portfolio}`);
-      if (profile.resume) links.push(`Resume: ${profile.resume}`);
+      var links = [];
+      if (profile.github) links.push('GitHub: ' + profile.github);
+      if (profile.linkedin) links.push('LinkedIn: ' + profile.linkedin);
+      if (profile.portfolio) links.push('Portfolio: ' + profile.portfolio);
+      if (profile.resume) links.push('Resume: ' + profile.resume);
       return links.length ? '\n\n' + links.join('\n') : '';
     }
 
     function copyPitchWithLinks(idx, btn, event) {
       if (event) event.stopPropagation();
-      const pitch = document.getElementById(`pitch-${idx}`).value;
-      const full = pitch + getProfileLinks();
-      copyText(full, btn, event);
+      var box = document.getElementById('pitch-' + idx);
+      if (!box) return;
+      copyText(box.value + getProfileLinks(), btn, event);
     }
 
     function copyAiPrompt(idx, btn, event) {
       if (event) event.stopPropagation();
-      const job = allJobs[idx];
-      const prompt = `Write a short, punchy cold pitch for this job highlighting my Python & zero-server AI automation skills:\nTitle: ${job.title}\nDescription: ${job.desc}`;
+      var job = allJobs[idx];
+      if (!job) return;
+      var prompt = 'Write a short, punchy cold pitch for this job highlighting my Python & zero-server AI automation skills:\nTitle: ' + job.title + '\nDescription: ' + job.desc;
       copyText(prompt, btn, event);
     }
 
+    // ============ APPLIED ============
     function toggleApplied(id, event) {
       if (event) event.stopPropagation();
       if (appliedSet.has(id)) appliedSet.delete(id);
       else appliedSet.add(id);
-      localStorage.setItem('applied_jobs', JSON.stringify([...appliedSet]));
+      try {
+        localStorage.setItem('applied_jobs', JSON.stringify(Array.from(appliedSet)));
+      } catch (e) {}
       renderJobs();
     }
 
+    // ============ EXPAND ============
     function toggleExpand(idx, event) {
       if (event) event.stopPropagation();
       if (expandedSet.has(idx)) expandedSet.delete(idx);
       else expandedSet.add(idx);
-      const card = document.getElementById(`card-${idx}`);
+      var card = document.getElementById('card-' + idx);
       if (card) card.classList.toggle('expanded');
     }
 
+    // ============ PROFILE ============
     function openProfile() {
-      document.getElementById('p-github').value = profile.github || '';
-      document.getElementById('p-linkedin').value = profile.linkedin || '';
-      document.getElementById('p-portfolio').value = profile.portfolio || '';
-      document.getElementById('p-resume').value = profile.resume || '';
-      document.getElementById('p-email').value = profile.email || '';
-      document.getElementById('p-phone').value = profile.phone || '';
-      document.getElementById('profile-modal').classList.add('open');
+      var map = { 'p-github': 'github', 'p-linkedin': 'linkedin', 'p-portfolio': 'portfolio', 'p-resume': 'resume', 'p-email': 'email', 'p-phone': 'phone' };
+      Object.keys(map).forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.value = profile[map[id]] || '';
+      });
+      var modal = document.getElementById('profile-modal');
+      if (modal) modal.classList.add('open');
     }
 
     function closeProfile() {
-      document.getElementById('profile-modal').classList.remove('open');
+      var modal = document.getElementById('profile-modal');
+      if (modal) modal.classList.remove('open');
     }
 
     function saveProfile() {
       profile = {
-        github: document.getElementById('p-github').value.trim(),
-        linkedin: document.getElementById('p-linkedin').value.trim(),
-        portfolio: document.getElementById('p-portfolio').value.trim(),
-        resume: document.getElementById('p-resume').value.trim(),
-        email: document.getElementById('p-email').value.trim(),
-        phone: document.getElementById('p-phone').value.trim(),
+        github: (document.getElementById('p-github') || {}).value || '',
+        linkedin: (document.getElementById('p-linkedin') || {}).value || '',
+        portfolio: (document.getElementById('p-portfolio') || {}).value || '',
+        resume: (document.getElementById('p-resume') || {}).value || '',
+        email: (document.getElementById('p-email') || {}).value || '',
+        phone: (document.getElementById('p-phone') || {}).value || ''
       };
-      localStorage.setItem('user_profile', JSON.stringify(profile));
+      try {
+        localStorage.setItem('user_profile', JSON.stringify(profile));
+      } catch (e) {}
       closeProfile();
       renderJobs();
     }
 
+    // ============ RENDER ============
     function renderJobs() {
-      const q = document.getElementById('search').value.toLowerCase();
-      const filter = document.getElementById('filter').value;
-      const sort = document.getElementById('sort').value;
-      const list = document.getElementById('job-list');
+      var q = (document.getElementById('search') || {}).value || '';
+      q = q.toLowerCase();
+      var filter = (document.getElementById('filter') || {}).value || 'all';
+      var sort = (document.getElementById('sort') || {}).value || 'score';
+      var list = document.getElementById('job-list');
+      if (!list) return;
       list.innerHTML = '';
 
-      let filtered = allJobs
-        .map((job, idx) => ({ job, idx }))
-        .filter(({ job }) => {
-          const matchSearch = job.title.toLowerCase().includes(q) || job.desc.toLowerCase().includes(q);
-          if (!matchSearch) return false;
-          if (filter === 'contacts') return job.whatsapp || job.x_url || job.email;
-          if (filter === 'high') return job.score >= 80;
-          if (filter === 'unapplied') return !appliedSet.has(job.id);
-          return true;
-        });
-
-      if (sort === 'score') {
-        filtered.sort((a, b) => b.job.score - a.job.score);
-      } else {
-        filtered.sort((a, b) => (b.job.found_at || '').localeCompare(a.job.found_at || ''));
-      }
-
-      const appliedInFilter = filtered.filter(({ job }) => appliedSet.has(job.id)).length;
-      document.getElementById('stats').innerText = `${filtered.length} Jobs • ${appliedInFilter} Applied`;
-
-      if (filtered.length === 0) {
-        list.innerHTML = `
-          <div class="empty-state">
-            <h2>🔍 No Jobs Match</h2>
-            <p>Try a different search or filter.</p>
-          </div>`;
-        return;
-      }
-
-      filtered.forEach(({ job, idx }) => {
-        const isDone = appliedSet.has(job.id);
-        const isExpanded = expandedSet.has(idx);
-        const encodedMsg = encodeURIComponent(job.pitches.short + getProfileLinks());
-
-        const wappBtn = job.whatsapp
-          ? `<a class="btn btn-wapp" href="https://wa.me/${job.whatsapp}?text=${encodedMsg}" target="_blank" onclick="event.stopPropagation()">💬 WhatsApp</a>`
-          : '';
-        const xBtn = job.x_url
-          ? `<a class="btn btn-x" href="${escapeHtml(job.x_url)}" target="_blank" onclick="event.stopPropagation()">𝕏 Founder</a>`
-          : '';
-        const mailBtn = job.email
-          ? `<a class="btn btn-mail" href="mailto:${escapeHtml(job.email)}?subject=${encodeURIComponent('Application: ' + job.title)}&body=${encodedMsg}" onclick="event.stopPropagation()">✉️ Email</a>`
-          : '';
-
-        const detectedSkillsHtml = (job.detected_skills && job.detected_skills.length)
-          ? `<div class="section-label">🛠 Detected Skills</div>
-             <div class="tags">${job.detected_skills.map(s => `<span class="tag skill">${escapeHtml(s)}</span>`).join('')}</div>`
-          : '';
-
-        const matchedTagsHtml = (job.tags && job.tags.length)
-          ? `<div class="section-label">✅ Matched Skills</div>
-             <div class="tags">${job.tags.map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}</div>`
-          : '';
-
-        const card = document.createElement('div');
-        card.className = `card ${isDone ? 'applied' : ''} ${isExpanded ? 'expanded' : ''}`;
-        card.id = `card-${idx}`;
-        card.innerHTML = `
-          <div class="card-header" onclick="toggleExpand(${idx}, event)">
-        
+      var filtered = allJobs.map(function(job, idx) { return { job: job, idx: idx }; })
+        .filter(function(item) {
+          var job = item.job;
+          var title = (job.title || '').toLowerCase();
+          var desc = (job.desc || '').toLowerCase();
+          var matchSearch = 
