@@ -406,6 +406,15 @@
   </div>
 
   <script>
+    window.onerror = function(msg, url, line, col, error) {
+  document.body.innerHTML = '<div style="padding:20px;color:#f87171;font-family:monospace;font-size:14px;">' +
+    '<h2>⚠️ JS Error</h2>' +
+    '<p><b>Message:</b> ' + msg + '</p>' +
+    '<p><b>Line:</b> ' + line + ':' + col + '</p>' +
+    '<p><b>File:</b> ' + url + '</p>' +
+    '</div>';
+  return false;
+};
     let allJobs = [];
     let appliedSet = new Set(JSON.parse(localStorage.getItem('applied_jobs') || '[]'));
     let expandedSet = new Set();
