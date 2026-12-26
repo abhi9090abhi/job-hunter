@@ -14,56 +14,80 @@ OPENROUTER_API_KEY = ""
 # ==========================================
 
 SKILLS = [
-    "ai agent", "agentic", "llm", "rag", "langchain", "crewai", "autogen",
-    "openai", "gemini", "claude", "prompt engineering", "vector database",
-    "automation engineer", "workflow automation", "n8n", "zapier", "make.com",
-    "python automation", "bot developer", "scraper", "rpa", "playwright", "selenium",
+    "ai agent", "agentic", "llm", "rag", "langchain", "crewai",
+    "openai", "gemini", "claude", "prompt engineering",
+    "automation engineer", "workflow automation", "n8n", "zapier",
+    "python automation", "bot developer", "scraper", "rpa",
     "ai builder", "ai developer", "automation developer", "python developer",
-    "freelance developer", "remote developer", "mvp", "prototype",
     "ai automation", "python bot", "api integration", "web scraping",
-    "fastapi", "django", "flask", "docker", "kubernetes", "aws", "gcp", "azure",
-    "javascript", "typescript", "react", "node", "sql", "postgresql", "mongodb",
-    "pandas", "numpy", "machine learning", "deep learning", "nlp", "computer vision"
+    "fastapi", "flask", "docker", "sql", "postgresql"
 ]
 
-TITLE_KEYWORDS = [
-    "ai", "automation", "python", "bot", "agent", "llm", "scraper",
-    "rpa", "developer", "engineer", "builder", "workflow", "ml", "data"
+POSITIVE_TITLE_WORDS = [
+    "automation", "python", "ai engineer", "ai developer", "ai builder",
+    "agent", "llm", "bot", "scraper", "rpa", "workflow", "intern",
+    "fresher", "junior", "associate", "ai specialist", "ai intern",
+    "genai", "ml engineer", "trainee", "entry level"
 ]
 
-EXCLUDE_KEYWORDS = [
-    "fintech", "banking", "healthcare", "hospital", "airport",
-    "aviation", "insurance", "accounting", "reconciliation",
-    "loan", "credit", "pharma", "medical", "clinical",
-    "nurse", "doctor", "patient", "teller", "cashier",
-    "sales executive", "marketing manager", "hr recruiter"
+NEGATIVE_TITLE_WORDS = [
+    "director", "head of", "vp", "vice president", "chief",
+    "senior react", "senior full", "full stack", "fullstack",
+    "management", "tax", "analyst", "relationship", "sales",
+    "marketing", "specialist |", " - linkedin", "profile", "vows to",
+    "crypto", "institutional", "falcon", "detection engineer",
+    "intelligence analyst", "korean", "nurse", "doctor", "cashier",
+    "senior staff", "staff engineer", "principal", "architect",
+    "senior software", "senior data", "senior ml"
+]
+
+NEGATIVE_DESC_WORDS = [
+    "5+ years", "6+ years", "7+ years", "8+ years", "10+ years",
+    "3+ years", "4+ years",
+    "years of experience", "senior director"
+]
+
+INDIA_CITIES = [
+    "bangalore", "bengaluru", "gurugram", "gurgaon", "delhi",
+    "noida", "hyderabad", "indore", "pune", "mumbai",
+    "chennai", "ahmedabad", "kolkata", "jaipur", "pan india",
+    "india", "remote india"
 ]
 
 def g_rss(query):
     return f"https://news.google.com/rss/search?q={urllib.parse.quote(query)}&hl=en-IN&gl=IN&ceid=IN:en"
 
 FEEDS = [
-    # Remote AI/automation job boards (RSS)
+    # Remote + Global Tech Boards
     ("RemoteOK", "https://remoteok.com/remote-jobs.rss"),
-    ("WeWorkRemotely Dev", "https://weworkremotely.com/categories/remote-programming-jobs.rss"),
-    ("Remotive Dev", "https://remotive.com/remote-jobs/software-dev/feed"),
-    ("Jobicy Tech", "https://jobicy.com/?feed=job_feed&job_categories=tech"),
-    ("WorkingNomads", "https://www.workingnomads.com/jobs?category=development&format=rss"),
+    ("Remotive API", "https://remotive.com/api/remote-jobs?category=software-dev"),
     ("HN Jobs", "https://hnrss.org/jobs"),
     ("Python.org Jobs", "https://www.python.org/jobs/feed/rss/"),
-    ("Arbeitnow", "https://www.arbeitnow.com/api/job-board-api"),
-    ("Remotive API", "https://remotive.com/api/remote-jobs?category=software-dev"),
-    ("Himalayas", "https://himalayas.app/jobs/api"),
-
-    # Reddit freelance/hiring (specific)
     ("Reddit ForHire", "https://www.reddit.com/r/forhire/.rss"),
-    ("Reddit Freelance", "https://www.reddit.com/r/freelance/.rss"),
 
-    # Google News RSS — AI/automation roles, site-specific
-    ("Wellfound AI", g_rss('site:wellfound.com "AI" "automation" "remote"')),
-    ("YCombinator AI", g_rss('site:ycombinator.com "AI engineer" OR "automation engineer"')),
-    ("LinkedIn AI Builder", g_rss('site:linkedin.com "AI builder" OR "AI automation" "remote"')),
-    ("Upwork AI Automation", g_rss('site:upwork.com "AI automation" OR "Python bot" OR "AI agent"')),
+    # India-specific Google News queries (city + role targeted)
+    ("Wellfound India AI", g_rss('site:wellfound.com ("AI Engineer" OR "AI Builder" OR "Automation") India')),
+    ("Wellfound Bangalore", g_rss('site:wellfound.com ("AI" OR "Python" OR "Automation") (Bangalore OR Bengaluru)')),
+    ("Wellfound Gurgaon", g_rss('site:wellfound.com ("AI" OR "Python" OR "Automation") (Gurgaon OR Gurugram OR Delhi OR Noida)')),
+    ("Wellfound Hyderabad", g_rss('site:wellfound.com ("AI" OR "Python" OR "Automation") Hyderabad')),
+    ("Wellfound Pune", g_rss('site:wellfound.com ("AI" OR "Python" OR "Automation") Pune')),
+    ("Wellfound Mumbai", g_rss('site:wellfound.com ("AI" OR "Python" OR "Automation") Mumbai')),
+    ("Wellfound Indore", g_rss('site:wellfound.com ("AI" OR "Python" OR "Automation") Indore')),
+
+    # Fresher-specific
+    ("Internshala AI", g_rss('site:internshala.com ("AI" OR "Automation" OR "Python") Work From Home')),
+    ("Internshala Fresher", g_rss('site:internshala.com ("AI" OR "Python" OR "Automation") "fresher" OR "intern"')),
+    ("Fresherworld AI", g_rss('site:fresherworld.com ("AI" OR "Python" OR "Automation")')),
+    ("Wellfound Intern", g_rss('site:wellfound.com ("AI intern" OR "Python intern" OR "Automation intern") India')),
+    ("Cutshort Fresher", g_rss('site:cutshort.io ("AI" OR "Python") "fresher" OR "0-1 years"')),
+    ("Naukri Fresher", g_rss('site:naukri.com ("AI" OR "Python" OR "Automation") "fresher" OR "0-2 years"')),
+
+    # General India job boards
+    ("Cutshort India", g_rss('site:cutshort.io ("AI" OR "Python" OR "Automation") (Bangalore OR Gurgaon OR Hyderabad OR Remote)')),
+    ("Naukri India", g_rss('site:naukri.com ("AI Engineer" OR "Python Developer" OR "Automation") (Bangalore OR Gurgaon OR Delhi OR Noida OR Hyderabad OR Indore OR Pune)')),
+    ("Foundit India", g_rss('site:foundit.in ("AI" OR "Python" OR "Automation") India')),
+    ("LinkedIn Jobs India", g_rss('site:linkedin.com/jobs ("AI Engineer" OR "Python Developer" OR "Automation") India')),
+    ("YCombinator Jobs", g_rss('site:news.ycombinator.com/jobs ("AI" OR "Python")')),
 ]
 
 ATOM_NS = "{http://www.w3.org/2005/Atom}"
@@ -76,68 +100,50 @@ def clean_html(raw_text):
     text = re.sub(r'\s+', ' ', text).strip()
     return text
 
-def extract_contacts(text):
-    phone_match = re.search(r'(?:\+91[\-\s]?)?[6-9]\d{9}|\+\d{1,3}[\-\s]?\d{8,12}', text)
-    whatsapp = re.sub(r'[^\d]', '', phone_match.group(0)) if phone_match else ""
-    if len(whatsapp) == 10:
-        whatsapp = "91" + whatsapp
-    x_match = re.search(r'https?://(?:www\.)?(?:twitter\.com|x\.com)/[a-zA-Z0-9_]+', text)
-    x_url = x_match.group(0) if x_match else ""
-    email_match = re.search(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', text)
-    email = email_match.group(0) if email_match else ""
-    return whatsapp, x_url, email
-
-def title_relevant(title):
+def is_title_relevant(title):
     t = title.lower()
-    return any(k in t for k in TITLE_KEYWORDS)
+    if any(neg in t for neg in NEGATIVE_TITLE_WORDS):
+        return False
+    return any(pos in t for pos in POSITIVE_TITLE_WORDS)
 
-def is_relevant(title, desc):
+def is_desc_relevant(desc):
+    d = desc.lower()
+    return not any(neg in d for neg in NEGATIVE_DESC_WORDS)
+
+def is_linkedin_profile(title, desc):
+    t = title.lower()
+    d = desc.lower()
+    if "linkedin" in d and "|" in t:
+        return True
+    return False
+
+def city_boost(title, desc):
     combined = (title + " " + desc).lower()
-    for ex in EXCLUDE_KEYWORDS:
-        if ex in combined:
-            return False
-    return True
-
-def extract_detected_skills(desc):
-    """Description se extra skill keywords extract karo"""
-    desc_lower = desc.lower()
-    detected = []
-    for skill in SKILLS:
-        if skill in desc_lower and skill not in detected:
-            detected.append(skill)
-    return detected[:10]
+    if any(city in combined for city in INDIA_CITIES):
+        return 15
+    return 0
 
 def calculate_score(title, desc):
-    """Multi-factor scoring: skills + title + remote + freshness"""
-    combined = (title + " " + desc).lower()
-    matched = [s for s in SKILLS if re.search(r'\b' + re.escape(s) + r'\b', combined, re.IGNORECASE)]
-    
-    if not matched:
-        return 0, []
-    
-    score = 0
-    
-    # 1. Skill match (max 40)
-    score += min(40, len(matched) * 6)
-    
-    # 2. Title relevance (max 30)
-    title_lower = title.lower()
-    title_matches = sum(1 for k in TITLE_KEYWORDS if k in title_lower)
-    score += min(30, title_matches * 15)
-    
-    # 3. Remote-friendly (max 15)
-    if "remote" in combined or "work from home" in combined or "wfh" in combined:
-        score += 15
-    
-    # 4. Seniority match (max 15) — entry/mid level bonus
-    if any(w in combined for w in ["junior", "entry", "fresher", "mid-level", "associate"]):
-        score += 15
-    elif any(w in combined for w in ["senior", "lead", "principal"]):
-        score += 5
-    
-    return min(98, score), matched
+    t = title.lower()
+    d = desc.lower()
+    score = 45
+    if "ai" in t or "automation" in t:
+        score += 25
+    if "python" in t or "bot" in t or "agent" in t or "llm" in t:
+        score += 20
 
-def generate_pitches(title, source, desc):
+    # Fresher boost
+    if any(w in t for w in ["intern", "fresher", "junior", "associate", "trainee", "entry level"]):
+        score += 15
+    if any(w in d for w in ["0-1 year", "0-2 year", "fresher", "no experience", "entry level"]):
+        score += 10
+
+    if "remote" in d or "work from home" in d:
+        score += 5
+    score += city_boost(title, desc)
+    return min(98, score), [s for s in SKILLS if s in t or s in d][:8]
+
+def generate_pitches(title, source):
     short_dm = (
         f"Hi! Saw your post for '{title}' on {source}. "
         f"I build fast, zero-server AI automation tools, Python bots & working MVPs in 24-48 hrs. "
@@ -170,56 +176,48 @@ def fetch_feed(feed_info):
             )
             with urllib.request.urlopen(req, timeout=20) as response:
                 raw_data = response.read()
-            
-            # JSON API ya XML RSS — dono handle karo
-            content_type = response.headers.get('Content-Type', '')
+                content_type = response.headers.get('Content-Type', '')
+
             is_json = 'json' in content_type.lower() or raw_data.strip().startswith(b'{') or raw_data.strip().startswith(b'[')
-            
+
             if is_json:
                 data = json.loads(raw_data.decode('utf-8'))
                 items = data.get('data', data.get('jobs', [])) if isinstance(data, dict) else data
-                
                 for item in items[:30]:
                     title = clean_html(item.get('title', '') or item.get('job_title', ''))
                     link = item.get('url', '') or item.get('link', '') or item.get('job_url', '')
                     desc = clean_html(item.get('description', '') or item.get('job_description', ''))
-                    
                     if not title or not link:
                         continue
-                    if not title_relevant(title):
+                    if not is_title_relevant(title):
                         continue
-                    if not is_relevant(title, desc):
+                    if not is_desc_relevant(desc):
                         continue
-                    
-                    score, matched_tags = calculate_score(title, desc)
+                    if is_linkedin_profile(title, desc):
+                        continue
+                    score, tags = calculate_score(title, desc)
                     if score < 60:
                         continue
-                    
-                    whatsapp, x_url, email = extract_contacts(desc)
-                    pitches = generate_pitches(title, source_name, desc)
-                    detected = extract_detected_skills(desc)
-                    
                     jobs.append({
                         "id": link,
                         "title": title[:150],
                         "source": source_name,
                         "link": link,
                         "score": score,
-                        "tags": matched_tags[:8],
-                        "detected_skills": detected,
+                        "tags": tags,
+                        "detected_skills": tags,
                         "desc": desc[:2000] + ("..." if len(desc) > 2000 else ""),
-                        "whatsapp": whatsapp,
-                        "x_url": x_url,
-                        "email": email,
-                        "pitches": pitches,
+                        "whatsapp": "",
+                        "x_url": "",
+                        "email": "",
+                        "pitches": generate_pitches(title, source_name),
                         "found_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
                     })
                 return jobs
+
             else:
-                # XML RSS/Atom
                 root = ET.fromstring(raw_data)
                 items = root.findall('.//item') or root.findall(f'.//{ATOM_NS}entry')
-                
                 for item in items[:20]:
                     title_el = item.find('title') if item.find('title') is not None else item.find(f'{ATOM_NS}title')
                     link_el = item.find('link') if item.find('link') is not None else item.find(f'{ATOM_NS}link')
@@ -228,42 +226,38 @@ def fetch_feed(feed_info):
                         item.find(f'{ATOM_NS}content') if item.find(f'{ATOM_NS}content') is not None else
                         item.find(f'{ATOM_NS}summary')
                     )
-                    
                     title = clean_html(title_el.text if title_el is not None else "")
                     link = ""
                     if link_el is not None:
                         link = link_el.text.strip() if link_el.text else link_el.attrib.get('href', '').strip()
-                    raw_desc = desc_el.text if desc_el is not None else ""
-                    desc = clean_html(raw_desc)
-                    
+                    desc = clean_html(desc_el.text if desc_el is not None else "")
+
                     if not title or not link:
                         continue
-                    if not title_relevant(title):
+                    if not is_title_relevant(title):
                         continue
-                    if not is_relevant(title, desc):
+                    if not is_desc_relevant(desc):
                         continue
-                    
-                    score, matched_tags = calculate_score(title, desc)
+                    if is_linkedin_profile(title, desc):
+                        continue
+
+                    score, tags = calculate_score(title, desc)
                     if score < 60:
                         continue
-                    
-                    whatsapp, x_url, email = extract_contacts(raw_desc + " " + desc)
-                    pitches = generate_pitches(title, source_name, desc)
-                    detected = extract_detected_skills(desc)
-                    
+
                     jobs.append({
                         "id": link,
                         "title": title[:150],
                         "source": source_name,
                         "link": link,
                         "score": score,
-                        "tags": matched_tags[:8],
-                        "detected_skills": detected,
+                        "tags": tags,
+                        "detected_skills": tags,
                         "desc": desc[:2000] + ("..." if len(desc) > 2000 else ""),
-                        "whatsapp": whatsapp,
-                        "x_url": x_url,
-                        "email": email,
-                        "pitches": pitches,
+                        "whatsapp": "",
+                        "x_url": "",
+                        "email": "",
+                        "pitches": generate_pitches(title, source_name),
                         "found_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
                     })
                 return jobs
@@ -281,6 +275,14 @@ def main():
     except Exception:
         existing_jobs = []
 
+    # Purani irrelevant jobs ko bhi filter karo
+    existing_jobs = [
+        j for j in existing_jobs
+        if is_title_relevant(j.get("title", ""))
+        and is_desc_relevant(j.get("desc", ""))
+        and not is_linkedin_profile(j.get("title", ""), j.get("desc", ""))
+    ]
+
     try:
         with open("seen_ids.json", "r", encoding="utf-8") as f:
             seen_ids = set(json.load(f))
@@ -290,7 +292,7 @@ def main():
     seen_titles = {re.sub(r'[^a-z0-9]', '', j["title"].lower()) for j in existing_jobs}
     new_jobs = []
 
-    with ThreadPoolExecutor(max_workers=12) as executor:
+    with ThreadPoolExecutor(max_workers=10) as executor:
         results = executor.map(fetch_feed, FEEDS)
         for feed_jobs in results:
             for job in feed_jobs:
